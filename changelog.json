@@ -1,5 +1,18 @@
 [
   {
+    "tag_name": "v1.2.24",
+    "published_at": "2026-12-06T10:31:33Z",
+    "html_url": "https://github.com/syncable-dev/memtrace-public/releases/tag/v1.2.24",
+    "name": "Memtrace v1.2.24",
+    "body": "## Memtrace v1.2.24\n\nLarge repositories index again after a commit, and Lua code no longer uses up the memory\n\n### Fixed\n\n- A large repository could get stuck so that Memtrace never indexed it again. After it had been indexed with uncommitted changes and those changes were then committed or undone, `memtrace index` stopped while writing with \"source event exception scratch exceeds its 8388608-byte budget\", and Memtrace kept saying \"interrupted-save repair did not finish; the graph remains pending\". It happened on repositories from about 170,000 symbols, in every version since 1.2.18. After the update Memtrace repairs such a repository by itself at the next start; nothing has to be cleared. Thanks to Trekkie for the report.\n- At start, Memtrace could say \"Could not bring a repository up to date: interrupted-save repair did not finish\" and tell you to run `memtrace index`, while it was already indexing that repository and nothing had failed. It happened when the repair had to wait first, for example for memory. The repair now waits for the running index and then finishes by itself.\n- Indexing a large repository could stop now and then with \"source event admission could not start: status: Unavailable http2 error\". While a large repository is indexed, the store is sometimes too busy to answer for 10 to 25 seconds, and Memtrace took that for a lost connection after 10 seconds. It now waits up to two minutes. Until the update, running the index again gets past it.\n- Indexing a repository with Lua code could use up all the memory of the machine and never finish. One report was 43 GB for a game add-on project of 345 files, stuck at \"Parsing files\". In every Lua function Memtrace looked for a web response and followed each way through the function's `if`s separately, and thirty `if`s in a row are a billion ways. It now follows the ways that differ, at most 64 per function, and does not look at all in files that write no web response. That project now indexes in under a minute with a few hundred MB. In every version since 1.2.10. Until the update, a `.memtraceignore` file in the repository with the line `*.lua` gets past it.\n- Indexing stopped with \"index-resolve panicked\" when a Lua or Perl file had a letter such as ã, ç or ь right before a `:` or `->`, which is common in translated texts like `\"Opção: \"`. Nothing of that repository was indexed. In every version since 1.2.10. The same kind of stop is fixed in more places: Kotlin files with comments in Cyrillic, Chinese or other such letters after a Spring mapping, PHP files with such a letter in a variable name or at the end of a quoted text that never closes, C++ files with a backslash before such a letter, the rename tool on Vue templates with text in such letters, and the review tool on Python docstrings.\n\n### Install\n\n```bash\nnpm install -g memtrace\n```\n",
+    "prerelease": false,
+    "draft": false,
+    "channels": [
+      "latest",
+      "nightly"
+    ]
+  },
+  {
     "tag_name": "v1.2.23",
     "published_at": "2026-12-02T10:54:55Z",
     "html_url": "https://github.com/syncable-dev/memtrace-public/releases/tag/v1.2.23",
